@@ -554,6 +554,48 @@ struct A {
     );
 }
 
+/// A `schema` that is not a Rust identifier is rejected while the accepted
+/// counterpart expands.
+#[test]
+fn schema_that_is_not_an_identifier_is_rejected() {
+    invalid_is_rejected_and_counterpart_expands(
+        r#"
+#[table_model(schema = "my-schema")]
+struct A {
+    id: i32,
+}
+"#,
+        r#"
+#[table_model(schema = "my_schema")]
+struct A {
+    id: i32,
+}
+"#,
+        "A",
+    );
+}
+
+/// A repeated `schema` is rejected while the accepted counterpart expands.
+#[test]
+fn duplicate_schema_is_rejected() {
+    invalid_is_rejected_and_counterpart_expands(
+        r#"
+#[table_model(schema = "connetto")]
+#[table_model(schema = "connetto")]
+struct A {
+    id: i32,
+}
+"#,
+        r#"
+#[table_model(schema = "connetto")]
+struct A {
+    id: i32,
+}
+"#,
+        "A",
+    );
+}
+
 /// A `surrogate_key` with a composite primary key is rejected while the
 /// accepted counterpart expands.
 #[test]

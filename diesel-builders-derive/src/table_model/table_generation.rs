@@ -110,9 +110,11 @@ fn get_column_sql_type(field: &Field) -> syn::Result<TokenStream> {
     }
 }
 
-/// Generates the `diesel::table!` macro call.
+/// Generates the `diesel::table!` macro call, qualified with `schema` when
+/// given.
 pub fn generate_table_macro(
     input: &DeriveInput,
+    schema: Option<&Ident>,
     table_module: &Ident,
     primary_key_columns: &[Ident],
 ) -> syn::Result<TokenStream> {
@@ -159,12 +161,13 @@ pub fn generate_table_macro(
     }
 
     let struct_doc_attrs = input.attrs.iter().filter(|attr| attr.path().is_ident("doc"));
+    let schema_prefix = schema.map(|schema| quote! { #schema . });
 
     // Use the module identifier as the table name for definition
     Ok(quote! {
         diesel::table! {
             #(#struct_doc_attrs)*
-            #table_module (#(#primary_key_columns),*) {
+            #schema_prefix #table_module (#(#primary_key_columns),*) {
                 #(#column_defs)*
             }
         }

@@ -14,7 +14,8 @@ pub trait TableExt:
     + Default
     + Copy
 {
-    /// Name of the table as a static string.
+    /// Name of the table as a static string, prefixed with `schema.` when the
+    /// model declares `#[table_model(schema = "schema")]`.
     const TABLE_NAME: &'static str;
     /// The associated Diesel model type for this table.
     type Model: TableModel<Table = Self>;

@@ -493,7 +493,12 @@ pub fn derive_table_model_impl(input: &DeriveInput) -> syn::Result<TokenStream> 
     }
 
     // Generate all components
-    let table_macro = generate_table_macro(input, &table_module, &primary_key_columns)?;
+    let table_macro = generate_table_macro(
+        input,
+        attributes.schema.as_ref(),
+        &table_module,
+        &primary_key_columns,
+    )?;
     let typed_column_impls =
         generate_typed_column_impls(fields, &table_module, struct_ident, &primary_key_columns);
     let get_column_impls = generate_get_column_impls(fields, &table_module, struct_ident);
@@ -640,7 +645,10 @@ pub fn derive_table_model_impl(input: &DeriveInput) -> syn::Result<TokenStream> 
         }
     }).collect::<Vec<_>>();
 
-    let table_name = table_module.to_string();
+    let table_name = attributes
+        .schema
+        .as_ref()
+        .map_or_else(|| table_module.to_string(), |schema| format!("{schema}.{table_module}"));
 
     let new_record = format_as_nested_tuple(&new_record_columns);
     let default_new_record = format_as_nested_tuple(&default_values);
