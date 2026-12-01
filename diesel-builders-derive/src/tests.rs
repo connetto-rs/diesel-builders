@@ -1091,6 +1091,23 @@ fn explicit_foreign_key_attribute_is_captured() {
     assert_eq!(foreign_key.referenced_columns, expected_referenced);
 }
 
+/// A `foreign_key` whose referenced columns are not parenthesized, or whose
+/// host or referenced column list is empty, is rejected.
+#[test]
+fn malformed_foreign_key_attribute_is_rejected() {
+    for attribute in [
+        "#[table_model(foreign_key(a, t::x))]",
+        "#[table_model(foreign_key((), (t::x)))]",
+        "#[table_model(foreign_key(a, ()))]",
+    ] {
+        let input = parsed(&format!("{attribute} struct T {{ id: i32, a: i32 }}"));
+        assert!(
+            crate::table_model::attribute_parsing::extract_table_model_attributes(&input).is_err(),
+            "expected `{attribute}` to be rejected"
+        );
+    }
+}
+
 /// The `sql_name` attribute is captured as its value.
 #[test]
 fn sql_name_attribute_is_captured() {
