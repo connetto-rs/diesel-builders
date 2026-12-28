@@ -21,6 +21,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 diesel-builders = { path = ".", default-features = false, features = ["sqlite"] }
+foreign-ancestor = { path = "../foreign-ancestor" }
 rustversion = "1.0.22"
 serde_json.workspace = true
 trybuild = "1.0.114"

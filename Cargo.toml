@@ -1,7 +1,12 @@
 [workspace]
 resolver = "2"
 
-members = ["diesel-builders", "diesel-builders-derive", "validation-errors"]
+members = [
+	"diesel-builders",
+	"diesel-builders-derive",
+	"foreign-ancestor",
+	"validation-errors",
+]
 
 [workspace.package]
 authors = ["Luca Cappelletti"]

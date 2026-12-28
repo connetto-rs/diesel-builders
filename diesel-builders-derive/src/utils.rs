@@ -7,6 +7,16 @@ pub(crate) fn typenum_ident(index: usize) -> syn::Ident {
     syn::Ident::new(&format!("U{index}"), proc_macro2::Span::call_site())
 }
 
+/// Builds the name under which a generated table module re-exports the primary
+/// key column at position `index`.
+///
+/// Another crate's descendant names its ancestor's key through it. Coherence
+/// cannot normalize a `TableExt` projection when both the trait and the table
+/// are foreign, so it would overlap every other foreign key of the model.
+pub(crate) fn primary_key_reexport_ident(index: usize) -> syn::Ident {
+    syn::Ident::new(&format!("__primary_key_{index}"), proc_macro2::Span::call_site())
+}
+
 /// Builds the call-site identifier of a generated method named `name`.
 ///
 /// A keyword of any edition becomes a raw identifier. `None` reports a name

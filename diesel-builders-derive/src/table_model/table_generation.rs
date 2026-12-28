@@ -7,7 +7,7 @@ use syn::{DeriveInput, Field, Ident, Type};
 
 use crate::{
     table_model::attribute_parsing::extract_sql_name,
-    utils::{first_generic_arg, is_option},
+    utils::{first_generic_arg, is_option, primary_key_reexport_ident},
 };
 
 /// Maps primitive Rust types to their corresponding Diesel SQL types.
@@ -160,9 +160,21 @@ pub fn generate_table_macro(
 
     let struct_doc_attrs = input.attrs.iter().filter(|attr| attr.path().is_ident("doc"));
 
+    // `table!` copies its imports into both the table module and its `columns`
+    // submodule, and `self::column` resolves in either.
+    let primary_key_reexports = primary_key_columns.iter().enumerate().map(|(index, column)| {
+        let reexport = primary_key_reexport_ident(index);
+        quote! {
+            #[doc(hidden)]
+            pub use self::#column as #reexport;
+        }
+    });
+
     // Use the module identifier as the table name for definition
     Ok(quote! {
         diesel::table! {
+            use diesel::sql_types::*;
+            #(#primary_key_reexports)*
             #(#struct_doc_attrs)*
             #table_module (#(#primary_key_columns),*) {
                 #(#column_defs)*
