@@ -445,9 +445,11 @@ fn collect_ancestor_foreign_keys<'a>(
             })
             .collect::<syn::Result<Vec<_>>>()?;
         for (index, ancestor_path) in ancestors.iter().enumerate() {
-            let referenced_index = quote! {
-                <#ancestor_path::table as ::diesel_builders::TableExt>::NestedPrimaryKeyColumns
-            };
+            let referenced_index =
+                crate::utils::format_as_nested_tuple((0..primary_key_columns.len()).map(|index| {
+                    let key_column = crate::utils::primary_key_reexport_ident(index);
+                    quote!(#ancestor_path::#key_column)
+                }));
             let ancestor_table_name = crate::utils::last_segment_ident(ancestor_path)?;
             let shares_named_group = foreign_keys.iter().any(|fk| {
                 fk.referenced_columns.len() == primary_key_columns.len()

@@ -1,0 +1,17 @@
+[package]
+name = "foreign-ancestor"
+description = "Ancestor table that the diesel-builders tests extend from another crate."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+diesel.workspace = true
+diesel-builders.workspace = true
+
+[lints]
+workspace = true
