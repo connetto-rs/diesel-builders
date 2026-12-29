@@ -927,10 +927,6 @@ fn generate_model_upsert_impl(
 /// builder, before any validation. `DefaultError` composes one stage for the
 /// base defaults and one stage per override, covering the overridden column
 /// and its vertical same-as group.
-#[expect(
-    clippy::too_many_lines,
-    reason = "Default validation stages and constructor generation share one ordered pipeline."
-)]
 fn generate_buildable_table_impl(
     table_module: &Ident,
     attributes: &attribute_parsing::TableModelAttributes,
@@ -1028,12 +1024,6 @@ fn generate_buildable_table_impl(
 
     Ok(quote! {
         impl ::diesel_builders::BuildableTable for #table_module::table {
-            type NestedAncestorBuilders =
-                <<#table_module::table as ::diesel_builders::DescendantWithSelf>::NestedAncestorsWithSelf as ::diesel_builders::NestedBundlableTables>::NestedBundleBuilders;
-            type NestedCompletedAncestorBuilders =
-                <<#table_module::table as ::diesel_builders::DescendantWithSelf>::NestedAncestorsWithSelf as ::diesel_builders::NestedBundlableTables>::NestedCompletedBundleBuilders;
-            type NestedDefaultBundles =
-                <<#table_module::table as ::diesel_builders::DescendantWithSelf>::NestedAncestorsWithSelf as ::diesel_builders::NestedBundlableTables>::NestedDefaultBundleBuilders;
             type DefaultError = #default_error;
 
             fn try_builder() -> core::result::Result<

@@ -5,9 +5,38 @@ use std::convert::Infallible;
 use tuplities::prelude::{NestedTupleIndex, NestedTupleTryFrom};
 
 use crate::{
-    AncestorOfIndex, IncompleteBuilderError, TableBuilder, TableBuilderBundle,
-    ancestors::DescendantWithSelf, builder_bundle::BundlableTableExt, construction::BuildDefaults,
+    AncestorOfIndex, IncompleteBuilderError, NestedBundlableTables, TableBuilder,
+    TableBuilderBundle, ancestors::DescendantWithSelf, builder_bundle::BundlableTableExt,
+    construction::BuildDefaults,
 };
+
+/// The builder bundles of a table and its ancestors, as nested tuples.
+///
+/// One blanket implementation computes them for every table.
+pub trait AncestorBundles: BundlableTableExt + DescendantWithSelf {
+    /// The ancestor builders associated with this table.
+    type NestedAncestorBuilders: NestedTupleIndex<<Self as AncestorOfIndex<Self>>::Idx, Element = TableBuilderBundle<Self>>;
+    /// The completed ancestor builders associated with this table.
+    type NestedCompletedAncestorBuilders: NestedTupleTryFrom<Self::NestedAncestorBuilders, IncompleteBuilderError>;
+    /// The staged default bundles for the table and its ancestors, indexed
+    /// like the ordinary builder bundles.
+    type NestedDefaultBundles: BuildDefaults<CheckedBundles = Self::NestedAncestorBuilders>
+        + Default;
+}
+
+impl<T> AncestorBundles for T
+where
+    T: BundlableTableExt + DescendantWithSelf,
+    <T::NestedAncestorsWithSelf as NestedBundlableTables>::NestedBundleBuilders:
+        NestedTupleIndex<<T as AncestorOfIndex<T>>::Idx, Element = TableBuilderBundle<T>>,
+{
+    type NestedAncestorBuilders =
+        <T::NestedAncestorsWithSelf as NestedBundlableTables>::NestedBundleBuilders;
+    type NestedCompletedAncestorBuilders =
+        <T::NestedAncestorsWithSelf as NestedBundlableTables>::NestedCompletedBundleBuilders;
+    type NestedDefaultBundles =
+        <T::NestedAncestorsWithSelf as NestedBundlableTables>::NestedDefaultBundleBuilders;
+}
 
 /// A trait for Diesel tables that can be used to build insertable models for
 /// themselves and their ancestors.
@@ -17,24 +46,9 @@ use crate::{
 /// dependencies. It ensures that all required related records are created in
 /// the correct order.
 ///
-/// Extends [`BundlableTableExt`] and [`DescendantWithSelf`].
-///
-/// # Type Parameters
-///
-/// * `NestedAncestorBuilders`: A nested tuple of builder bundles for ancestor
-///   tables
-/// * `NestedCompletedAncestorBuilders`: The completed version of ancestor
-///   builders ready for insertion
-/// * `NestedDefaultBundles`: A nested tuple of staged default bundles for the
-///   table and its ancestors, indexed like the ordinary builder bundles
-pub trait BuildableTable: BundlableTableExt + DescendantWithSelf {
-    /// The ancestor builders associated with this table.
-    type NestedAncestorBuilders: NestedTupleIndex<<Self as AncestorOfIndex<Self>>::Idx, Element = TableBuilderBundle<Self>>;
-    /// The completed ancestor builders associated with this table.
-    type NestedCompletedAncestorBuilders: NestedTupleTryFrom<Self::NestedAncestorBuilders, IncompleteBuilderError>;
-    /// The staged default bundles for the table and its ancestors.
-    type NestedDefaultBundles: BuildDefaults<CheckedBundles = Self::NestedAncestorBuilders>
-        + Default;
+/// Extends [`AncestorBundles`], which holds the builder bundles of the table
+/// and its ancestors.
+pub trait BuildableTable: AncestorBundles {
     /// The error type of checked default construction for this table, covering
     /// the declared defaults and schema default overrides it can perform
     /// checks on.

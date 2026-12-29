@@ -1,7 +1,8 @@
 //! Test verifying the correct functioning of the `TryFrom` between
 //! `RecursiveTableBuilder` and `TableBuilder`
 use diesel_builders::{
-    IncompleteBuilderError, TableBuilder, prelude::*, table_builder::RecursiveTableBuilder,
+    AncestorBundles, IncompleteBuilderError, TableBuilder, prelude::*,
+    table_builder::RecursiveTableBuilder,
 };
 use typenum::U0;
 
@@ -21,7 +22,7 @@ fn test_try_from_table_builder() {
     type Target = RecursiveTableBuilder<
         dogs::table,
         U0,
-        <dogs::table as BuildableTable>::NestedCompletedAncestorBuilders,
+        <dogs::table as AncestorBundles>::NestedCompletedAncestorBuilders,
     >;
 
     let builder: TableBuilder<dogs::table> = dogs::table::builder();
